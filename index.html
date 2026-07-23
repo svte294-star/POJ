@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบติดตามการเจริญเติบโต - โรงเรียนกุศลวิทยา</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ---- Reset & base ---- */
+        * { box-sizing: border-box; }
+        body { font-family: 'Kanit', sans-serif; margin: 0; }
+        .fade-in { animation: fadeIn .25s ease; }
+        @keyframes fadeIn { from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:translateY(0)} }
+        .hidden { display: none !important; }
+        h1, h2, h3, p { margin: 0; }
+        table { border-collapse: collapse; }
+        button { font-family: inherit; border: none; cursor: pointer; background: none; padding: 0; margin: 0; }
+        input, textarea { font-family: inherit; }
+
+        /* ---- Color palette ---- */
+        .bg-emerald-50   { background-color: #ecfdf5; }
+        .bg-emerald-100  { background-color: #d1fae5; }
+        .bg-emerald-600  { background-color: #059669; }
+        .bg-emerald-800  { background-color: #065f46; }
+        .bg-white        { background-color: #ffffff; }
+        .bg-gray-50      { background-color: #f9fafb; }
+        .bg-gray-200     { background-color: #e5e7eb; }
+        .bg-gray-400     { background-color: #9ca3af; }
+        .bg-black\/50    { background-color: rgba(0,0,0,.5); }
+        .bg-white\/70    { background-color: rgba(255,255,255,.7); }
+        .text-white      { color: #ffffff; }
+        .text-gray-800   { color: #1f2937; }
+        .text-gray-700   { color: #374151; }
+        .text-gray-600   { color: #4b5563; }
+        .text-gray-500   { color: #6b7280; }
+        .text-gray-400   { color: #9ca3af; }
+        .text-emerald-600{ color: #059669; }
+        .text-emerald-700{ color: #047857; }
+        .text-emerald-800{ color: #065f46; }
+        .text-emerald-900{ color: #064e3b; }
+        .text-red-500    { color: #ef4444; }
+        .border-emerald-500 { border-color: #10b981; }
+        .accent-emerald  { accent-color: #059669; }
+
+        /* ---- Layout ---- */
+        .min-h-screen { min-height: 100vh; }
+        .max-w-6xl { max-width: 72rem; }
+        .max-w-sm  { max-width: 24rem; }
+        .mx-auto   { margin-left: auto; margin-right: auto; }
+        .flex      { display: flex; }
+        .flex-wrap { flex-wrap: wrap; }
+        .items-center { align-items: center; }
+        .justify-center { justify-content: center; }
+        .justify-between { justify-content: space-between; }
+        .grid      { display: grid; }
+        .grid-cols-1 { grid-template-columns: repeat(1, minmax(0,1fr)); }
+        .grid-cols-2 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+        .gap-2 { gap: .5rem; }
+        .gap-3 { gap: .75rem; }
+        .gap-6 { gap: 1.5rem; }
+        .gap-8 { gap: 2rem; }
+        .space-y-1 > * + * { margin-top: .25rem; }
+        .space-y-4 > * + * { margin-top: 1rem; }
+        .space-x-3 > * + * { margin-left: .75rem; }
+        .fixed { position: fixed; }
+        .inset-0 { top:0; right:0; bottom:0; left:0; }
+        .z-50 { z-index: 50; }
+        .ml-auto { margin-left: auto; }
+        .w-full { width: 100%; }
+        .w-1\/2  { width: 50%; }
+        .w-5 { width: 1.25rem; }
+        .h-5 { height: 1.25rem; }
+        .h-24 { height: 6rem; }
+        .max-h-40 { max-height: 10rem; }
+        .overflow-y-auto { overflow-y: auto; }
+        .overflow-x-auto { overflow-x: auto; }
+        .w-32 { width: 8rem; }
+        .h-32 { height: 8rem; }
+        .w-16 { width: 4rem; }
+        .h-16 { height: 4rem; }
+        .object-cover { object-fit: cover; }
+        .lightbox-img { max-width: 90vw; max-height: 90vh; border-radius: .75rem; }
+        .thumb-btn { cursor: pointer; transition: transform .15s ease; }
+        .thumb-btn:hover { transform: scale(1.05); }
+        .gallery-card { text-align: center; }
+        .gallery-card p { font-size: .75rem; color: #4b5563; margin-top: .25rem; }
+
+        /* ---- Spacing ---- */
+        .block { display: block; }
+        .p-2 { padding: .5rem; }
+        .p-3 { padding: .75rem; }
+        .p-4 { padding: 1rem; }
+        .p-6 { padding: 1.5rem; }
+        .p-8 { padding: 2rem; }
+        .px-4 { padding-left: 1rem; padding-right: 1rem; }
+        .px-8 { padding-left: 2rem; padding-right: 2rem; }
+        .py-2 { padding-top: .5rem; padding-bottom: .5rem; }
+        .py-3 { padding-top: .75rem; padding-bottom: .75rem; }
+        .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+        .py-20 { padding-top: 5rem; padding-bottom: 5rem; }
+        .mb-1 { margin-bottom: .25rem; }
+        .mb-2 { margin-bottom: .5rem; }
+        .mb-3 { margin-bottom: .75rem; }
+        .mb-4 { margin-bottom: 1rem; }
+        .mb-6 { margin-bottom: 1.5rem; }
+        .mb-8 { margin-bottom: 2rem; }
+        .mb-10 { margin-bottom: 2.5rem; }
+        .mt-1 { margin-top: .25rem; }
+        .mt-2 { margin-top: .5rem; }
+        .mt-4 { margin-top: 1rem; }
+        .mt-6 { margin-top: 1.5rem; }
+        .mt-8 { margin-top: 2rem; }
+        .mt-12 { margin-top: 3rem; }
+
+        /* ---- Typography ---- */
+        .text-center { text-align: center; }
+        .text-left { text-align: left; }
+        .text-xs  { font-size: .75rem; }
+        .text-sm  { font-size: .875rem; }
+        .text-lg  { font-size: 1.125rem; }
+        .text-xl  { font-size: 1.25rem; }
+        .text-2xl { font-size: 1.5rem; }
+        .text-3xl { font-size: 1.875rem; }
+        .text-4xl { font-size: 2.25rem; }
+        .font-medium { font-weight: 500; }
+        .font-semibold { font-weight: 600; }
+        .font-bold { font-weight: 700; }
+        .underline { text-decoration: underline; }
+
+        /* ---- Borders / shape ---- */
+        .rounded-lg  { border-radius: .5rem; }
+        .rounded-xl  { border-radius: .75rem; }
+        .rounded-2xl { border-radius: 1rem; }
+        .rounded-3xl { border-radius: 1.5rem; }
+        .rounded-full{ border-radius: 9999px; }
+        .border { border: 1px solid #d1d5db; }
+        .border-b { border-bottom: 1px solid #e5e7eb; }
+        .border-t-4 { border-top: 4px solid; }
+        .shadow-md { box-shadow: 0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -2px rgba(0,0,0,.1); }
+        .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0,0,0,.1), 0 4px 6px -4px rgba(0,0,0,.1); }
+        .cursor-pointer { cursor: pointer; }
+
+        /* ---- Interactive & transitions ---- */
+        .transition { transition: all .2s ease; }
+        .hover\:bg-emerald-700:hover { background-color: #047857; }
+        .hover\:bg-emerald-200:hover { background-color: #a7f3d0; }
+        .hover\:text-emerald-700:hover { color: #047857; }
+        .hover\:shadow-xl:hover { box-shadow: 0 20px 25px -5px rgba(0,0,0,.15), 0 8px 10px -6px rgba(0,0,0,.1); }
+        .accent-emerald-600 { accent-color: #059669; }
+
+        /* ---- Inputs ---- */
+        input[type="text"], input[type="date"], input[type="number"], input[type="password"], textarea {
+            display: block;
+        }
+
+        /* ---- Responsive (md breakpoint: 768px) ---- */
+        @media (min-width: 768px) {
+            .md\:p-8 { padding: 2rem; }
+            .md\:text-6xl { font-size: 3.75rem; }
+            .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+            .md\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+        }
+    </style>
+</head>
+<body class="bg-emerald-50 min-h-screen text-gray-800">
+
+    <div id="app" class="p-4 md:p-8 max-w-6xl mx-auto">
+
+        <!-- Landing Page -->
+        <div id="view-landing" class="text-center py-20 fade-in">
+            <h1 class="text-4xl md:text-6xl font-bold text-emerald-800 mb-6">ระบบติดตามการเจริญเติบโต</h1>
+            <p class="text-xl text-emerald-600 mb-10">โรงเรียนกุศลวิทยา</p>
+            <button onclick="navigateTo('dashboard')" class="bg-emerald-600 text-white px-8 py-4 rounded-full text-lg hover:bg-emerald-700 transition shadow-lg">เข้าสู่ระบบ</button>
+        </div>
+
+        <!-- Dashboard -->
+        <div id="view-dashboard" class="hidden fade-in">
+            <h2 class="text-3xl font-semibold text-emerald-900 mb-8">เลือกชั้นเรียน</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-2xl shadow-md border-t-4 border-emerald-500 cursor-pointer hover:shadow-xl transition" onclick="showGroups('ม.4', 'เมล่อน')"><h3 class="text-2xl font-bold">ม.4</h3><p>เมล่อน (3 กลุ่ม)</p></div>
+                <div class="bg-white p-6 rounded-2xl shadow-md border-t-4 border-emerald-500 cursor-pointer hover:shadow-xl transition" onclick="showGroups('ม.5', 'เมล่อน')"><h3 class="text-2xl font-bold">ม.5</h3><p>เมล่อน (3 กลุ่ม)</p></div>
+                <div class="bg-white p-6 rounded-2xl shadow-md border-t-4 border-emerald-500 cursor-pointer hover:shadow-xl transition" onclick="showGroups('ม.6', 'มะเขือเทศ')"><h3 class="text-2xl font-bold">ม.6</h3><p>มะเขือเทศ (3 กลุ่ม)</p></div>
+            </div>
+            <div class="mt-12 text-center"><button onclick="showAdminLogin()" class="text-sm text-gray-500 hover:text-emerald-700 underline">เข้าสู่ระบบผู้ดูแล (Admin)</button></div>
+        </div>
+
+        <!-- Group Selection -->
+        <div id="view-groups" class="hidden fade-in">
+            <h2 id="group-title" class="text-3xl font-bold text-emerald-900 mb-8">เลือกกลุ่ม</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <button onclick="openForm(1)" class="p-8 bg-emerald-100 rounded-2xl text-xl font-bold text-emerald-900 hover:bg-emerald-200 transition">กลุ่มที่ 1</button>
+                <button onclick="openForm(2)" class="p-8 bg-emerald-100 rounded-2xl text-xl font-bold text-emerald-900 hover:bg-emerald-200 transition">กลุ่มที่ 2</button>
+                <button onclick="openForm(3)" class="p-8 bg-emerald-100 rounded-2xl text-xl font-bold text-emerald-900 hover:bg-emerald-200 transition">กลุ่มที่ 3</button>
+            </div>
+            <button onclick="navigateTo('dashboard')" class="mt-8 text-emerald-700 underline">← ย้อนกลับ</button>
+        </div>
+
+        <!-- Daily Record Form -->
+        <div id="view-form" class="hidden fade-in">
+            <div class="bg-white p-8 rounded-3xl shadow-lg">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 id="form-title" class="text-2xl font-bold text-emerald-900">บันทึกข้อมูลประจำวัน</h2>
+                    <span id="form-status" class="text-xs text-gray-400"></span>
+                </div>
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-600 mb-1">วันที่บันทึก</label>
+                            <input type="date" id="input-date" class="w-full p-3 border rounded-xl">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-600 mb-1">ความสูงต้นพืช (ซม.) <span class="text-red-500">*</span></label>
+                            <input type="number" id="input-height" min="0" step="0.1" placeholder="เช่น 15.5" class="w-full p-3 border rounded-xl">
+                        </div>
+                        <label class="flex items-center space-x-3 p-3 bg-emerald-50 rounded-lg cursor-pointer">
+                            <input type="checkbox" id="check-water" class="w-5 h-5 accent-emerald-600">
+                            <span class="font-medium text-emerald-800">รดน้ำแล้ววันนี้</span>
+                        </label>
+                        <input type="text" id="input-crop" placeholder="ชนิดพืช" class="w-full p-3 border rounded-xl">
+                        <textarea id="input-problem" placeholder="ปัญหาที่พบ/หมายเหตุ" class="w-full p-3 border rounded-xl h-24"></textarea>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-600 mb-1">รูปภาพต้นพืชวันนี้</label>
+                            <input type="file" id="input-image" accept="image/*" class="w-full p-2 border rounded-xl text-sm">
+                            <div id="image-preview-wrap" class="hidden mt-2">
+                                <img id="image-preview" class="w-32 h-32 object-cover rounded-xl border" src="">
+                                <button type="button" onclick="clearImage()" class="text-red-500 text-sm underline mt-1">ลบรูปนี้</button>
+                            </div>
+                        </div>
+                        <p id="form-error" class="text-red-500 text-sm hidden"></p>
+                        <button onclick="saveData()" class="w-full bg-emerald-600 text-white py-3 rounded-xl hover:bg-emerald-700 transition font-medium">บันทึกข้อมูล</button>
+                        <button onclick="navigateTo('groups')" class="w-full text-emerald-700 underline text-sm">← ย้อนกลับ</button>
+                    </div>
+                    <div class="space-y-4">
+                        <h3 class="font-bold text-gray-700">รายชื่อสมาชิก (6 คน)</h3>
+                        <div id="members-input" class="grid grid-cols-2 gap-2"></div>
+                        <div>
+                            <h3 class="font-bold text-gray-700 mt-6 mb-2">ประวัติการบันทึกของกลุ่มนี้</h3>
+                            <div id="group-history" class="text-sm text-gray-600 space-y-1 max-h-40 overflow-y-auto bg-gray-50 rounded-lg p-3"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Dashboard -->
+        <div id="view-admin" class="hidden fade-in">
+            <h2 class="text-3xl font-bold text-emerald-900 mb-6">แผงควบคุม Admin</h2>
+            <div class="flex flex-wrap gap-2 mb-4">
+                <button onclick="renderAdmin('ม.4')" class="admin-filter-btn bg-emerald-600 text-white px-4 py-2 rounded-lg">ม.4</button>
+                <button onclick="renderAdmin('ม.5')" class="admin-filter-btn bg-emerald-600 text-white px-4 py-2 rounded-lg">ม.5</button>
+                <button onclick="renderAdmin('ม.6')" class="admin-filter-btn bg-emerald-600 text-white px-4 py-2 rounded-lg">ม.6</button>
+                <button onclick="renderAdmin('all')" class="admin-filter-btn bg-emerald-800 text-white px-4 py-2 rounded-lg">ทั้งหมด</button>
+                <button onclick="navigateTo('dashboard')" class="bg-gray-400 text-white px-4 py-2 rounded-lg ml-auto">ออก</button>
+                <button onclick="showChangePassword()" class="bg-gray-200 text-emerald-800 px-4 py-2 rounded-lg">เปลี่ยนรหัสผ่าน</button>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-md mb-6">
+                <h3 class="font-bold text-emerald-800 mb-3">ความสูงล่าสุดของแต่ละกลุ่ม (ซม.)</h3>
+                <canvas id="growthChart" height="90"></canvas>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-md mb-6">
+                <h3 class="font-bold text-emerald-800 mb-3">รูปภาพล่าสุดของแต่ละกลุ่ม</h3>
+                <div id="admin-gallery" class="flex flex-wrap gap-3"></div>
+                <p id="admin-gallery-empty" class="text-gray-400 text-sm hidden">ยังไม่มีรูปภาพที่อัปโหลด</p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-lg overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead><tr class="border-b text-emerald-800"><th class="p-3">วันที่</th><th class="p-3">กลุ่ม</th><th class="p-3">พืช</th><th class="p-3">ความสูง</th><th class="p-3">รูปภาพ</th><th class="p-3">สมาชิก</th><th class="p-3">รดน้ำ</th><th class="p-3">หมายเหตุ</th></tr></thead>
+                    <tbody id="admin-table-body"></tbody>
+                </table>
+                <p id="admin-empty" class="text-gray-400 text-sm mt-4 hidden">ยังไม่มีข้อมูลบันทึกในกลุ่มนี้</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin login modal -->
+    <div id="admin-modal" class="hidden fixed inset-0 bg-black/50 flex justify-center items-center p-4 z-50">
+        <div class="bg-white p-8 rounded-2xl w-full max-w-sm text-center">
+            <h2 class="text-xl font-bold mb-4">รหัสผ่านผู้ดูแล</h2>
+            <input type="password" id="admin-pass" class="w-full border p-3 mb-2 rounded-xl text-center" placeholder="••••••">
+            <p id="admin-pass-error" class="text-red-500 text-sm mb-2 hidden">รหัสผ่านไม่ถูกต้อง</p>
+            <div class="flex gap-2">
+                <button onclick="closeAdminLogin()" class="w-1/2 bg-gray-200 py-3 rounded-xl font-bold">ยกเลิก</button>
+                <button onclick="checkAdmin()" class="w-1/2 bg-emerald-600 text-white py-3 rounded-xl font-bold">ยืนยัน</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Change admin password modal -->
+    <div id="change-pass-modal" class="hidden fixed inset-0 bg-black/50 flex justify-center items-center p-4 z-50">
+        <div class="bg-white p-8 rounded-2xl w-full max-w-sm text-center">
+            <h2 class="text-xl font-bold mb-4">เปลี่ยนรหัสผ่านผู้ดูแล</h2>
+            <input type="password" id="change-pass-current" class="w-full border p-3 mb-2 rounded-xl text-center" placeholder="รหัสผ่านปัจจุบัน">
+            <input type="password" id="change-pass-new" class="w-full border p-3 mb-2 rounded-xl text-center" placeholder="รหัสผ่านใหม่ (อย่างน้อย 4 ตัว)">
+            <p id="change-pass-error" class="text-red-500 text-sm mb-2 hidden"></p>
+            <p id="change-pass-success" class="text-emerald-700 text-sm mb-2 hidden">เปลี่ยนรหัสผ่านเรียบร้อยแล้ว</p>
+            <div class="flex gap-2">
+                <button onclick="closeChangePassword()" class="w-1/2 bg-gray-200 py-3 rounded-xl font-bold">ยกเลิก</button>
+                <button onclick="submitChangePassword()" class="w-1/2 bg-emerald-600 text-white py-3 rounded-xl font-bold">บันทึก</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image lightbox modal -->
+    <div id="lightbox-modal" class="hidden fixed inset-0 bg-black/50 flex justify-center items-center p-4 z-50" onclick="closeLightbox()">
+        <img id="lightbox-img" src="" class="lightbox-img">
+    </div>
+
+    <!-- Loading overlay -->
+    <div id="loading-overlay" class="hidden fixed inset-0 bg-white/70 flex justify-center items-center z-50">
+        <p class="text-emerald-700 font-medium">กำลังโหลดข้อมูล...</p>
+    </div>
+
+    <script>
+        let currentClass = '', currentCrop = '', currentGroup = '';
+        let currentImageData = null; // base64 data URL of the photo attached to the record being edited
+        let chartInstance = null;
+
+        // Wraps google.script.run (which uses callbacks) in a Promise so the rest of
+        // the app can use async/await. This only works when the page is served by
+        // Google Apps Script (HtmlService) — i.e. opened via the /exec URL or
+        // embedded in Google Sites via that URL — because that's what injects the
+        // google.script.run bridge into the page.
+        function gsRun(funcName, ...args) {
+            return new Promise((resolve, reject) => {
+                if (typeof google === 'undefined' || !google.script || !google.script.run) {
+                    reject(new Error('เชื่อมต่อ Apps Script ไม่ได้ (ต้องเปิดผ่านลิงก์เว็บแอปหรือฝังใน Google Sites เท่านั้น)'));
+                    return;
+                }
+                google.script.run
+                    .withSuccessHandler(resolve)
+                    .withFailureHandler(reject)
+                    [funcName](...args);
+            });
+        }
+
+        async function sha256(text) {
+            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        // Compress/resize an image file down to a small base64 JPEG so it fits comfortably
+        // within the storage size limit (5MB per key) even with several days of history.
+        function compressImage(file, maxSize = 700, quality = 0.7) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let { width, height } = img;
+                        if (width > height && width > maxSize) { height = height * (maxSize / width); width = maxSize; }
+                        else if (height > maxSize) { width = width * (maxSize / height); height = maxSize; }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width; canvas.height = height;
+                        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function showImagePreview(dataUrl) {
+            document.getElementById('image-preview').src = dataUrl;
+            document.getElementById('image-preview-wrap').classList.remove('hidden');
+        }
+
+        function clearImage() {
+            currentImageData = null;
+            document.getElementById('input-image').value = '';
+            document.getElementById('image-preview-wrap').classList.add('hidden');
+            document.getElementById('image-preview').src = '';
+        }
+
+        document.getElementById('input-image').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            try {
+                currentImageData = await compressImage(file);
+                showImagePreview(currentImageData);
+            } catch (err) {
+                showFormError('ไม่สามารถอ่านไฟล์รูปภาพนี้ได้ กรุณาลองไฟล์อื่น');
+            }
+        });
+
+        function openLightbox(src) {
+            document.getElementById('lightbox-img').src = src;
+            document.getElementById('lightbox-modal').classList.remove('hidden');
+        }
+        function closeLightbox() {
+            document.getElementById('lightbox-modal').classList.add('hidden');
+        }
+
+        // Fetch the stored password hash from the server (auto-created there on first run)
+        async function fetchAdminHash() {
+            return await gsRun('getAdminHash');
+        }
+
+        function navigateTo(view) {
+            document.querySelectorAll('#app > div').forEach(el => el.classList.add('hidden'));
+            document.getElementById('view-' + view).classList.remove('hidden');
+        }
+
+        function showGroups(c, crop) {
+            currentClass = c; currentCrop = crop;
+            document.getElementById('group-title').innerText = `${c} - ${crop}`;
+            navigateTo('groups');
+        }
+
+        async function openForm(g) {
+            currentGroup = g;
+            document.getElementById('form-title').innerText = `${currentClass} กลุ่มที่ ${g}`;
+            document.getElementById('form-error').classList.add('hidden');
+
+            // Build member inputs fresh
+            const mContainer = document.getElementById('members-input');
+            mContainer.innerHTML = Array.from({length:6}, (_,i)=> `<input type="text" id="member-${i}" placeholder="สมาชิก ${i+1}" class="p-2 border rounded-lg text-sm">`).join('');
+
+            // Reset fields to defaults (fixes stale-checkbox bug)
+            document.getElementById('check-water').checked = false;
+            document.getElementById('input-crop').value = currentCrop;
+            document.getElementById('input-problem').value = '';
+            document.getElementById('input-height').value = '';
+            document.getElementById('input-date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('form-status').innerText = '';
+            clearImage();
+
+            navigateTo('form');
+            await loadExistingRecordIntoForm();
+            await renderGroupHistory();
+        }
+
+        // Load today's record for this group (if any) so re-opening the form doesn't create duplicates
+        async function loadExistingRecordIntoForm() {
+            try {
+                const list = await gsRun('getGroupRecords', currentClass, currentGroup);
+                const today = document.getElementById('input-date').value;
+                const todayEntry = (list || []).find(e => e.date === today);
+                if (todayEntry) {
+                    document.getElementById('input-height').value = todayEntry.height ?? '';
+                    document.getElementById('check-water').checked = !!todayEntry.watered;
+                    document.getElementById('input-crop').value = todayEntry.crop || currentCrop;
+                    document.getElementById('input-problem').value = todayEntry.problem || '';
+                    (todayEntry.members || []).forEach((m, i) => {
+                        const el = document.getElementById(`member-${i}`);
+                        if (el) el.value = m;
+                    });
+                    if (todayEntry.image) {
+                        currentImageData = todayEntry.image;
+                        showImagePreview(todayEntry.image);
+                    }
+                    document.getElementById('form-status').innerText = 'มีข้อมูลของวันนี้แล้ว — บันทึกซ้ำจะเป็นการแก้ไข';
+                }
+            } catch (e) {
+                console.error(e);
+                showFormError('เชื่อมต่อฐานข้อมูลไม่ได้: ' + (e && e.message ? e.message : 'ไม่ทราบสาเหตุ'));
+            }
+        }
+
+        async function renderGroupHistory() {
+            const box = document.getElementById('group-history');
+            box.innerHTML = '<p class="text-gray-400">กำลังโหลด...</p>';
+            try {
+                const list = await gsRun('getGroupRecords', currentClass, currentGroup);
+                if (!list || !list.length) {
+                    box.innerHTML = '<p class="text-gray-400">ยังไม่มีประวัติการบันทึก</p>';
+                    return;
+                }
+                const sorted = [...list].sort((a,b) => b.date.localeCompare(a.date));
+                box.innerHTML = sorted.map(e => `
+                    <div class="flex items-center gap-2">
+                        ${e.image ? `<img src="${e.image}" class="w-16 h-16 object-cover rounded-lg thumb-btn" onclick="openLightbox('${e.image}')">` : ''}
+                        <span>📅 ${e.date} — สูง ${e.height ?? '-'} ซม. ${e.watered ? '💧' : ''}</span>
+                    </div>
+                `).join('');
+            } catch (e) {
+                box.innerHTML = '<p class="text-gray-400">โหลดประวัติไม่สำเร็จ</p>';
+            }
+        }
+
+
+        async function saveData() {
+            const errorEl = document.getElementById('form-error');
+            const height = document.getElementById('input-height').value;
+            const date = document.getElementById('input-date').value;
+            const members = Array.from({length:6}, (_,i) => document.getElementById(`member-${i}`).value.trim()).filter(Boolean);
+
+            if (!date) { showFormError('กรุณาเลือกวันที่'); return; }
+            if (height === '' || isNaN(height) || Number(height) < 0) { showFormError('กรุณากรอกความสูงต้นพืชเป็นตัวเลข'); return; }
+            if (members.length === 0) { showFormError('กรุณากรอกชื่อสมาชิกอย่างน้อย 1 คน'); return; }
+            errorEl.classList.add('hidden');
+
+            const entry = {
+                class: currentClass,
+                group: currentGroup,
+                date,
+                height: Number(height),
+                watered: document.getElementById('check-water').checked,
+                crop: document.getElementById('input-crop').value || currentCrop,
+                problem: document.getElementById('input-problem').value,
+                members,
+                image: currentImageData || null
+            };
+
+            try {
+                await gsRun('saveRecord', entry);
+                alert('บันทึกข้อมูลเรียบร้อย!');
+                navigateTo('dashboard');
+            } catch (e) {
+                console.error('Save error:', e);
+                showFormError('เกิดข้อผิดพลาดในการบันทึก: ' + (e && e.message ? e.message : 'ไม่ทราบสาเหตุ'));
+            }
+        }
+
+        function showFormError(msg) {
+            const el = document.getElementById('form-error');
+            el.innerText = msg;
+            el.classList.remove('hidden');
+        }
+
+        function showAdminLogin() {
+            document.getElementById('admin-pass').value = '';
+            document.getElementById('admin-pass-error').classList.add('hidden');
+            document.getElementById('admin-modal').classList.remove('hidden');
+        }
+        function closeAdminLogin() {
+            document.getElementById('admin-modal').classList.add('hidden');
+        }
+        async function checkAdmin() {
+            const p = document.getElementById('admin-pass').value;
+            try {
+                const enteredHash = await sha256(p);
+                const storedHash = await fetchAdminHash();
+                if (enteredHash === storedHash) {
+                    closeAdminLogin();
+                    navigateTo('admin');
+                    await renderAdmin('ม.4');
+                } else {
+                    document.getElementById('admin-pass-error').classList.remove('hidden');
+                }
+            } catch (e) {
+                document.getElementById('admin-pass-error').innerText = 'เชื่อมต่อฐานข้อมูลไม่ได้: ' + (e && e.message ? e.message : '');
+                document.getElementById('admin-pass-error').classList.remove('hidden');
+            }
+        }
+
+        function showChangePassword() {
+            document.getElementById('change-pass-current').value = '';
+            document.getElementById('change-pass-new').value = '';
+            document.getElementById('change-pass-error').classList.add('hidden');
+            document.getElementById('change-pass-success').classList.add('hidden');
+            document.getElementById('change-pass-modal').classList.remove('hidden');
+        }
+        function closeChangePassword() {
+            document.getElementById('change-pass-modal').classList.add('hidden');
+        }
+        async function submitChangePassword() {
+            const errorEl = document.getElementById('change-pass-error');
+            const successEl = document.getElementById('change-pass-success');
+            errorEl.classList.add('hidden');
+            successEl.classList.add('hidden');
+
+            const current = document.getElementById('change-pass-current').value;
+            const next = document.getElementById('change-pass-new').value;
+
+            try {
+                const storedHash = await fetchAdminHash();
+                const currentHash = await sha256(current);
+                if (currentHash !== storedHash) {
+                    errorEl.innerText = 'รหัสผ่านปัจจุบันไม่ถูกต้อง';
+                    errorEl.classList.remove('hidden');
+                    return;
+                }
+                if (!next || next.length < 4) {
+                    errorEl.innerText = 'รหัสผ่านใหม่ต้องมีอย่างน้อย 4 ตัวอักษร';
+                    errorEl.classList.remove('hidden');
+                    return;
+                }
+                const newHash = await sha256(next);
+                await gsRun('setAdminHash', newHash);
+                successEl.classList.remove('hidden');
+            } catch (e) {
+                errorEl.innerText = 'เชื่อมต่อฐานข้อมูลไม่ได้: ' + (e && e.message ? e.message : '');
+                errorEl.classList.remove('hidden');
+            }
+        }
+
+
+        async function fetchAllRecords() {
+            try {
+                return await gsRun('getAllRecords');
+            } catch (e) {
+                console.error(e);
+                return [];
+            }
+        }
+
+        async function renderAdmin(filterClass) {
+            document.querySelectorAll('.admin-filter-btn').forEach(b => b.classList.remove('bg-emerald-900'));
+            document.getElementById('loading-overlay').classList.remove('hidden');
+            try {
+                const all = await fetchAllRecords();
+                const filtered = filterClass === 'all' ? all : all.filter(d => d.class === filterClass);
+                const tbody = document.getElementById('admin-table-body');
+                const emptyMsg = document.getElementById('admin-empty');
+
+                const sorted = [...filtered].sort((a,b) => b.date.localeCompare(a.date));
+                tbody.innerHTML = sorted.map(d => `
+                    <tr class="border-b">
+                        <td class="p-3">${d.date}</td>
+                        <td class="p-3">${d.class} กลุ่ม ${d.group}</td>
+                        <td class="p-3">${d.crop || '-'}</td>
+                        <td class="p-3">${d.height ?? '-'} ซม.</td>
+                        <td class="p-3">${d.image ? `<img src="${d.image}" class="w-16 h-16 object-cover rounded-lg thumb-btn" onclick="openLightbox('${d.image}')">` : '<span class="text-gray-400 text-sm">ไม่มีรูป</span>'}</td>
+                        <td class="p-3 text-sm">${(d.members||[]).join(', ')}</td>
+                        <td class="p-3">${d.watered ? '✅' : '❌'}</td>
+                        <td class="p-3 text-sm text-gray-500">${d.problem || ''}</td>
+                    </tr>
+                `).join('');
+                emptyMsg.classList.toggle('hidden', sorted.length > 0);
+
+                // Build chart: latest height per group
+                const latestByGroup = {};
+                filtered.forEach(d => {
+                    const key = `${d.class} กลุ่ม ${d.group}`;
+                    if (!latestByGroup[key] || d.date > latestByGroup[key].date) {
+                        latestByGroup[key] = d;
+                    }
+                });
+                const labels = Object.keys(latestByGroup);
+                const data = labels.map(k => latestByGroup[k].height ?? 0);
+
+                // Photo gallery: latest photo per group (only groups that have at least one)
+                const galleryEl = document.getElementById('admin-gallery');
+                const galleryEmpty = document.getElementById('admin-gallery-empty');
+                const galleryEntries = Object.entries(latestByGroup).filter(([, d]) => d.image);
+                galleryEl.innerHTML = galleryEntries.map(([key, d]) => `
+                    <div class="gallery-card">
+                        <img src="${d.image}" class="w-32 h-32 object-cover rounded-xl thumb-btn" onclick="openLightbox('${d.image}')">
+                        <p>${key}<br>${d.date}</p>
+                    </div>
+                `).join('');
+                galleryEmpty.classList.toggle('hidden', galleryEntries.length > 0);
+
+                const ctx = document.getElementById('growthChart').getContext('2d');
+                if (chartInstance) chartInstance.destroy();
+                chartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: { labels, datasets: [{ label: 'ความสูงต้นพืชล่าสุด (ซม.)', data, backgroundColor: '#059669' }] },
+                    options: { responsive: true, scales: { y: { beginAtZero: true } } }
+                });
+            } finally {
+                document.getElementById('loading-overlay').classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
